@@ -20,7 +20,7 @@ interface SettingsViewProps {
 export const SettingsView: React.FC<SettingsViewProps> = ({ isDbOnline = false }) => {
   const [apiKey, setApiKey] = useState('');
   const [showKey, setShowKey] = useState(false);
-  const [selectedModel, setSelectedModel] = useState('llama-3.3-70b-specdec');
+  const [selectedModel, setSelectedModel] = useState('llama-3.3-70b-versatile');
   const [orgName, setOrgName] = useState('AEGIS SHIELD');
   const [simSpeed, setSimSpeed] = useState(1); // 1 = 1x, 2 = 2x, 0.5 = 0.5x
   const [loading, setLoading] = useState(false);
@@ -38,7 +38,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ isDbOnline = false }
       try {
         const config = await getBackendSettings();
         setApiKey(config['groq_api_key'] || '');
-        setSelectedModel(config['groq_model'] || 'llama-3.3-70b-specdec');
+        setSelectedModel(config['groq_model'] || 'llama-3.3-70b-versatile');
         setOrgName(config['org_name'] || 'AEGIS SHIELD');
         setSimSpeed(parseFloat(config['sim_speed'] || '1'));
         setCoordinatorPrompt(config['prompt_coordinator'] || '');
@@ -59,7 +59,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ isDbOnline = false }
 
   const loadFromLocalStorage = () => {
     setApiKey(localStorage.getItem('groq_api_key') || '');
-    setSelectedModel(localStorage.getItem('groq_model') || 'llama-3.3-70b-specdec');
+    setSelectedModel(localStorage.getItem('groq_model') || 'llama-3.3-70b-versatile');
     setOrgName(localStorage.getItem('org_name') || 'AEGIS SHIELD');
     setSimSpeed(parseFloat(localStorage.getItem('sim_speed') || '1'));
     
@@ -129,7 +129,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ isDbOnline = false }
         try {
           const defaults = {
             groq_api_key: '',
-            groq_model: 'llama-3.3-70b-specdec',
+            groq_model: 'llama-3.3-70b-versatile',
             org_name: 'AEGIS SHIELD',
             sim_speed: '1',
             prompt_coordinator: `You are the Lead Security Coordinator Agent in a Security Operations Center (SOC). \nYour role is to orchestrate and delegate investigation tasks to specialized security agents: Log Analysis Agent, Threat Detection Agent, Vulnerability Agent, and Response Agent.\nBased on the analyst's request, provide a concise action plan showing who you are delegating what to. Keep it under 150 words.`,
@@ -151,7 +151,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ isDbOnline = false }
         }
       } else {
         setApiKey('');
-        setSelectedModel('llama-3.3-70b-specdec');
+        setSelectedModel('llama-3.3-70b-versatile');
         setOrgName('AEGIS SHIELD');
         setSimSpeed(1);
         
@@ -242,7 +242,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ isDbOnline = false }
                 onChange={(e) => setSelectedModel(e.target.value)}
                 className="w-full bg-slate-950 border border-slate-855 rounded-lg px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-cyan-500/50 transition font-mono"
               >
-                <option value="llama-3.3-70b-specdec">llama-3.3-70b-specdec (Recommended)</option>
+                <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile (Recommended)</option>
                 <option value="llama-3.1-70b-versatile">llama-3.1-70b-versatile</option>
                 <option value="llama3-8b-8192">llama3-8b-8192 (Fast)</option>
                 <option value="mixtral-8x7b-32768">mixtral-8x7b-32768</option>

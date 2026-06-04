@@ -53,7 +53,7 @@ export const IncidentWorkspace: React.FC<IncidentWorkspaceProps> = ({ isDbOnline
   // Load config on mount and whenever custom event fires
   const loadSettings = () => {
     setApiKey(localStorage.getItem('groq_api_key') || '');
-    setModel(localStorage.getItem('groq_model') || 'llama-3.3-70b-specdec');
+    setModel(localStorage.getItem('groq_model') || 'llama-3.3-70b-versatile');
     setSimSpeed(parseFloat(localStorage.getItem('sim_speed') || '1'));
   };
 

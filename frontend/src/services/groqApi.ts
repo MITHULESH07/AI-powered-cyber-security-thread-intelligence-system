@@ -7,7 +7,7 @@ export interface AgentResponse {
 }
 
 const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
-const DEFAULT_MODEL = 'llama-3.3-70b-specdec';
+const DEFAULT_MODEL = 'llama-3.3-70b-versatile';
 
 async function callGroqAPI(apiKey: string, model: string, systemPrompt: string, userPrompt: string): Promise<string> {
   try {

@@ -79,7 +79,7 @@ try:
 
     # Determine API key & Model
     api_key = settings.get('groq_api_key') or os.getenv('GROQ_API_KEY')
-    model_name = settings.get('groq_model') or 'llama-3.3-70b-specdec'
+    model_name = settings.get('groq_model') or 'llama-3.3-70b-versatile'
     sim_speed = float(settings.get('sim_speed') or 1.0)
 
     if not api_key:

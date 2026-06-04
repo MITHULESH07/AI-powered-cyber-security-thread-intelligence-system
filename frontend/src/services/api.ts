@@ -1,5 +1,16 @@
 import { ThreatFeedItem, SecurityLog, Vulnerability } from '../data/mockData';
 
+const API_BASE_URL = import.meta.env.VITE_API_URL || '';
+if (API_BASE_URL) {
+  const originalFetch = window.fetch;
+  window.fetch = function (input, init) {
+    if (typeof input === 'string' && input.startsWith('/api/')) {
+      return originalFetch(`${API_BASE_URL}${input}`, init);
+    }
+    return originalFetch(input, init);
+  };
+}
+
 // Check if backend database is online
 export async function checkDatabaseConnection(): Promise<boolean> {
   try {

@@ -3,6 +3,7 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import { spawn } from 'child_process';
 import path from 'path';
+import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { initDb, dbQuery } from './db.js';
 
@@ -316,7 +317,31 @@ app.post('/api/agent/analyze', async (req, res) => {
   console.log(`Spawning Python agents process for query: "${query}"`);
   
   // Decide python run command (python on Windows, python3 on Unix usually)
-  const pythonCmd = process.platform === 'win32' ? 'python' : 'python3';
+  let pythonCmd = 'python3';
+  if (process.platform === 'win32') {
+    const localAppData = process.env.LOCALAPPDATA || (process.env.USERPROFILE ? path.join(process.env.USERPROFILE, 'AppData', 'Local') : null);
+    if (localAppData) {
+      const storePython = path.join(localAppData, 'Microsoft', 'WindowsApps', 'python.exe');
+      let exists = false;
+      try {
+        fs.lstatSync(storePython);
+        exists = true;
+      } catch (e) {
+        if (e.code === 'EACCES') {
+          exists = true;
+        }
+      }
+      if (exists) {
+        pythonCmd = storePython;
+      } else {
+        pythonCmd = 'python';
+      }
+    } else {
+      pythonCmd = 'python';
+    }
+  } else {
+    pythonCmd = 'python3';
+  }
   const pyScriptPath = path.join(__dirname, 'agents.py');
 
   // Launch python script

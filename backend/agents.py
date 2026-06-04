@@ -6,6 +6,7 @@ import sqlite3
 import argparse
 import time
 import concurrent.futures
+# pyrefly: ignore [missing-import]
 from dotenv import load_dotenv
 
 # Determine absolute path to script and load .env
@@ -35,10 +36,12 @@ def send_step(agent, status, message, final_report=None):
 
 try:
     from langchain_core.prompts import ChatPromptTemplate
+    from langchain_core.messages import SystemMessage, HumanMessage
     from langchain_groq import ChatGroq
 except ImportError as e:
     send_step("coordinator", "idle", f"ImportError: {str(e)}. Please run 'pip install -r requirements.txt'")
     sys.exit(1)
+
 
 try:
     # 1. Connect to SQLite database (RAG context retrieval)
@@ -100,13 +103,10 @@ try:
     send_step("coordinator", "thinking", "Analyzing incident query and preparing multi-agent delegation plan...")
     
     coord_system = settings.get('prompt_coordinator') or "You are the Lead Security Coordinator Agent in a Security Operations Center (SOC)..."
-    coord_prompt = ChatPromptTemplate.from_messages([
-        ("system", coord_system),
-        ("user", "Incident query: \"{query}\"")
-    ])
-    
-    coord_chain = coord_prompt | llm
-    coord_plan = coord_chain.invoke({"query": query}).content
+    coord_plan = llm.invoke([
+        SystemMessage(content=coord_system),
+        HumanMessage(content=f"Incident query: \"{query}\"")
+    ]).content
     
     send_step("coordinator", "analyzing", coord_plan)
     delay(1.0)
@@ -124,12 +124,11 @@ try:
     vuln_prompt_sys = settings.get('prompt_vulnerability', '').replace('{vulns}', json.dumps(vulns)).replace('{query}', query)
 
     def run_agent(agent_name, prompt_system):
-        prompt = ChatPromptTemplate.from_messages([
-            ("system", prompt_system),
-            ("user", "Identify patterns for: \"{query}\"")
-        ])
-        chain = prompt | llm
-        return chain.invoke({"query": query}).content
+        messages = [
+            SystemMessage(content=prompt_system),
+            HumanMessage(content=f"Identify patterns for: \"{query}\"")
+        ]
+        return llm.invoke(messages).content
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=3) as executor:
         future_log = executor.submit(run_agent, 'log', log_prompt_sys)
@@ -156,13 +155,10 @@ try:
         .replace('{threatReport}', threat_report) \
         .replace('{vulnReport}', vuln_report)
 
-    response_prompt = ChatPromptTemplate.from_messages([
-        ("system", response_prompt_sys),
-        ("user", "Draft response playbook")
-    ])
-    
-    response_chain = response_prompt | llm
-    response_playbook = response_chain.invoke({}).content
+    response_playbook = llm.invoke([
+        SystemMessage(content=response_prompt_sys),
+        HumanMessage(content="Draft response playbook")
+    ]).content
     
     send_step("response", "responding", response_playbook)
     delay(1.0)
@@ -187,19 +183,16 @@ Structure the final report in clean Markdown:
 - **Containment Action Plan**: Bullet points of immediate, short, and long term remediation steps.
 Use professional, executive SOC language. The final report should feel thorough and authoritative."""
 
-    final_prompt = ChatPromptTemplate.from_messages([
-        ("system", final_coordinator_sys),
-        ("user", "Compile final report for query: \"{query}\"")
-    ])
-    
-    final_chain = final_prompt | llm
-    final_report = final_chain.invoke({
-        "logReport": log_report,
-        "threatReport": threat_report,
-        "vulnReport": vuln_report,
-        "responsePlaybook": response_playbook,
-        "query": query
-    }).content
+    final_sys_content = final_coordinator_sys \
+        .replace('{logReport}', log_report) \
+        .replace('{threatReport}', threat_report) \
+        .replace('{vulnReport}', vuln_report) \
+        .replace('{responsePlaybook}', response_playbook)
+
+    final_report = llm.invoke([
+        SystemMessage(content=final_sys_content),
+        HumanMessage(content=f"Compile final report for query: \"{query}\"")
+    ]).content
 
     send_step("coordinator", "completed", "Incident analysis complete. Security Incident Report successfully published.", final_report)
 

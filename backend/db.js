@@ -346,7 +346,7 @@ export async function initDb() {
   if (settingsCount.count === 0) {
     console.log('Seeding settings table...');
     const defaultSettings = [
-      { key: 'groq_model', value: 'llama-3.3-70b-specdec' },
+      { key: 'groq_model', value: 'llama-3.3-70b-versatile' },
       { key: 'org_name', value: 'AEGIS SHIELD' },
       { key: 'sim_speed', value: '1' },
       {
